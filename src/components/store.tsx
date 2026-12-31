@@ -10,7 +10,7 @@ type Store = {
   s: State;
   /** Runs an engine function on a copy of the state, then shows the result. */
   act: (change: (draft: State) => void) => void;
-  /** Picks the text for the current language: t("Bonjour", "Hello") or t(...ROLES.g). */
+  /** Picks the text for the current language: t("Bonjour", "Hello", "مرحبا") or t(...ROLES.g). */
   t: (...text: T) => string;
 };
 
@@ -23,7 +23,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = newState();
-    saved.lang = /^fr/i.test(navigator.language) ? 0 : 1;
+    saved.lang = /^fr/i.test(navigator.language) ? 0 : /^ar/i.test(navigator.language) ? 2 : 1;
     try {
       const { cfg, ...rest } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
       Object.assign(saved, rest);
@@ -36,12 +36,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    document.documentElement.lang = s.lang ? "en" : "fr";
+    document.documentElement.lang = ["fr", "en", "ar"][s.lang];
+    document.documentElement.dir = s.lang === 2 ? "rtl" : "ltr";
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
   }, [s, loaded]);
 
   const act: Store["act"] = (change) =>
     setState((now) => { const draft = structuredClone(now); change(draft); return draft; });
 
-  return <Context value={{ s, act, t: (fr, en) => (s.lang ? en : fr) }}>{children}</Context>;
+  return <Context value={{ s, act, t: (...text) => text[s.lang] }}>{children}</Context>;
 }

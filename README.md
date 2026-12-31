@@ -1,6 +1,6 @@
 # Gathergame
 
-Party games for friends in the same room, on one phone that gets passed around. In French and English.
+Party games for friends in the same room, on one phone that gets passed around. In French, English and Arabic.
 
 - **Undercover**: 3 players or more, with Mr White.
 - **Loup-Garou**: 5 or more, with Seer, Witch, Hunter and Guard. The phone replaces the narrator.
@@ -25,5 +25,5 @@ Every push to `main` is tested and deployed to GitHub Pages by `.github/workflow
 
 - `src/lib/words.ts`: the word pairs. Add a line to add a pair.
 - `src/lib/engine.ts`: all the rules, without any interface code.
-- `src/lib/text.ts`: names, rules and role descriptions in both languages.
+- `src/lib/text.ts`: names, rules and role descriptions in every language.
 - `src/components/`: the screens.

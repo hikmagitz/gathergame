@@ -1,4 +1,4 @@
-import { PAIRS, word, type Lang, type WordRef } from "./words.ts";
+import { LANGS, PAIRS, word, type Lang, type WordRef } from "./words.ts";
 
 /*
  * All the rules live here, without any React. Every function changes the state
@@ -364,8 +364,9 @@ export function dawn(g: RoleGame) {
 /* ---------- checking a typed guess ---------- */
 
 const simplify = (text: string) =>
-  text.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
-    .replace(/^(l['’]|d['’]|(le|la|les|un|une|des|the|a|an)\s+)/, "").replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+  text.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640ء]/g, "").trim()
+    .replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/^(ال|l['’]|d['’]|(le|la|les|un|une|des|the|a|an)\s+)/, "").replace(/[^a-z0-9\u0620-\u064a]/g, "").replace(/s$/, "");
 
 function distance(a: string, b: string) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -378,9 +379,9 @@ function distance(a: string, b: string) {
   return row[b.length];
 }
 
-/** Either language counts, without accents or articles, and with one typo allowed in longer words. */
+/** Any language counts, without accents or articles, and with one typo allowed in longer words. */
 export const isRight = (text: string, ref: WordRef) =>
-  ([0, 1] as const).some((lang) => {
+  LANGS.some((lang) => {
     const a = simplify(text), b = simplify(word(ref, lang));
     return a !== "" && (a === b || (b.length > 4 && distance(a, b) < 2));
   });

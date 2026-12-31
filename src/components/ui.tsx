@@ -42,18 +42,18 @@ export function Screen({ label, children, footer }: { label: string; children: R
         <Btn kind="txt" onClick={() => {
           if (over) act((d) => { d.game = null; d.view = "home"; });
           else { act((d) => cover(d, Date.now())); setLeaving(true); }
-        }}>{t("Quitter", "Quit")}</Btn>
+        }}>{t("Quitter", "Quit", "خروج")}</Btn>
       </div>
       {children}
       {footer && <div className="push">{footer}</div>}
       {leaving && (
         <Veil footer={<>
-          <Btn onClick={() => setLeaving(false)}>{t("Continuer à jouer", "Keep playing")}</Btn>
-          <Btn kind="alt" onClick={() => act((d) => { d.view = "home"; })}>{t("Quitter", "Leave")}</Btn>
+          <Btn onClick={() => setLeaving(false)}>{t("Continuer à jouer", "Keep playing", "مواصلة اللعب")}</Btn>
+          <Btn kind="alt" onClick={() => act((d) => { d.view = "home"; })}>{t("Quitter", "Leave", "خروج")}</Btn>
         </>}>
           <div className="mid">
-            <Title>{t("Quitter la partie ?", "Leave this game?")}</Title>
-            <p>{t("Vous pourrez la reprendre depuis l'accueil.", "You can pick it up again from the home screen.")}</p>
+            <Title>{t("Quitter la partie ?", "Leave this game?", "هل تريد مغادرة اللعبة؟")}</Title>
+            <p>{t("Vous pourrez la reprendre depuis l'accueil.", "You can pick it up again from the home screen.", "يمكنك متابعتها لاحقا من الشاشة الرئيسية.")}</p>
           </div>
         </Veil>
       )}
@@ -68,9 +68,9 @@ export function PassTo({ name, intro }: { name: string; intro?: string }) {
   const { t } = useStore();
   return (
     <div className="mid">
-      <p>{intro ?? t("Passez le téléphone à", "Pass the phone to")}</p>
+      <p>{intro ?? t("Passez le téléphone à", "Pass the phone to", "مرر الهاتف إلى")}</p>
       <Title className="big">{name}</Title>
-      <p className="note">{t("Les autres ne regardent pas.", "Everyone else looks away.")}</p>
+      <p className="note">{t("Les autres ne regardent pas.", "Everyone else looks away.", "على الآخرين ألا ينظروا.")}</p>
     </div>
   );
 }
@@ -91,7 +91,7 @@ export function People({ g, ids, outs }: { g: RoleGame; ids: number[]; outs?: bo
     <ul className="rows">
       {ids.map((i) => {
         const p = g.players[i];
-        return <li key={i}><Art of={p.role} /><span>{p.name}</span><em>{t(...ROLES[p.role])}{outs && !p.alive && t(", éliminé", ", out")}</em></li>;
+        return <li key={i}><Art of={p.role} /><span>{p.name}</span><em>{t(...ROLES[p.role])}{outs && !p.alive && t(", éliminé", ", out", "، خارج اللعبة")}</em></li>;
       })}
     </ul>
   );
@@ -109,7 +109,7 @@ export function Scores() {
   if (!rows.length) return null;
   return (
     <section>
-      <h2>{t("Scores de la soirée", "Tonight's scores")}</h2>
+      <h2>{t("Scores de la soirée", "Tonight's scores", "نقاط السهرة")}</h2>
       <ul className="rows">{rows.map(([name, n]) => <li key={name}><span>{name}</span><b>{n}</b></li>)}</ul>
     </section>
   );
@@ -118,8 +118,8 @@ export function Scores() {
 export function EndButtons() {
   const { act, t } = useStore();
   return <>
-    <Btn onClick={() => act((d) => { d.view = "setup"; d.setup = d.game!.id; d.game = null; })}>{t("Rejouer", "Play again")}</Btn>
-    <Btn kind="alt" onClick={() => act((d) => { d.view = "home"; d.game = null; })}>{t("Changer de jeu", "Change game")}</Btn>
+    <Btn onClick={() => act((d) => { d.view = "setup"; d.setup = d.game!.id; d.game = null; })}>{t("Rejouer", "Play again", "لعب مرة أخرى")}</Btn>
+    <Btn kind="alt" onClick={() => act((d) => { d.view = "home"; d.game = null; })}>{t("Changer de jeu", "Change game", "تغيير اللعبة")}</Btn>
   </>;
 }
 

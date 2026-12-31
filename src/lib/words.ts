@@ -1,127 +1,129 @@
-export type Lang = 0 | 1; // 0 = French, 1 = English
+/** Position of each language in every [French, English, Arabic] text. */
+export type Lang = 0 | 1 | 2;
+export const LANGS: readonly Lang[] = [0, 1, 2];
 
 /** A word is stored as "category.pair.side", so it can be shown in either language. */
 export type WordRef = string;
 
-// One theme per "#" line. Each pair reads "fr/en : similar fr/similar en".
+// One theme per "#" line. Each pair reads "fr/en/ar : similar fr/similar en/similar ar".
 // Add your own lines anywhere, the games pick them up.
 const RAW = `
-#Nourriture/Food
-Pizza/Pizza : Quiche/Quiche
-Crêpe/Crepe : Gaufre/Waffle
-Fromage/Cheese : Beurre/Butter
-Chocolat/Chocolate : Caramel/Caramel
-Couscous/Couscous : Riz/Rice
-Hamburger/Burger : Kebab/Kebab
-Miel/Honey : Confiture/Jam
-Glace/Ice cream : Yaourt/Yogurt
-Croissant/Croissant : Brioche/Brioche
-Soupe/Soup : Purée/Mashed potatoes
-#Boissons et fruits/Drinks and fruit
-Café/Coffee : Thé/Tea
-Limonade/Lemonade : Jus d'orange/Orange juice
-Fraise/Strawberry : Framboise/Raspberry
-Citron/Lemon : Pamplemousse/Grapefruit
-Pastèque/Watermelon : Melon/Melon
-Pomme/Apple : Poire/Pear
-Banane/Banana : Mangue/Mango
-#Animaux/Animals
-Chien/Dog : Loup/Wolf
-Lion/Lion : Tigre/Tiger
-Abeille/Bee : Guêpe/Wasp
-Dauphin/Dolphin : Requin/Shark
-Grenouille/Frog : Lézard/Lizard
-Cheval/Horse : Âne/Donkey
-Papillon/Butterfly : Libellule/Dragonfly
-Hibou/Owl : Aigle/Eagle
-Pingouin/Penguin : Phoque/Seal
-Lapin/Rabbit : Hamster/Hamster
-#Lieux/Places
-Plage/Beach : Piscine/Swimming pool
-Cinéma/Cinema : Théâtre/Theatre
-Hôpital/Hospital : Pharmacie/Pharmacy
-Bibliothèque/Library : Librairie/Bookshop
-Montagne/Mountain : Colline/Hill
-Hôtel/Hotel : Camping/Campsite
-Zoo/Zoo : Cirque/Circus
-École/School : Université/University
-Gare/Train station : Aéroport/Airport
-Désert/Desert : Île/Island
-#Objets/Objects
-Stylo/Pen : Crayon/Pencil
-Montre/Watch : Bracelet/Bracelet
-Parapluie/Umbrella : Imperméable/Raincoat
-Canapé/Sofa : Lit/Bed
-Miroir/Mirror : Fenêtre/Window
-Bougie/Candle : Lampe/Lamp
-Valise/Suitcase : Sac à dos/Backpack
-Clé/Key : Cadenas/Padlock
-Fourchette/Fork : Cuillère/Spoon
-Oreiller/Pillow : Couverture/Blanket
-#Transport/Transport
-Vélo/Bicycle : Trottinette/Scooter
-Métro/Subway : Tramway/Tram
-Avion/Airplane : Hélicoptère/Helicopter
-Bateau/Boat : Sous-marin/Submarine
-Taxi/Taxi : Bus/Bus
-Fusée/Rocket : Satellite/Satellite
-Moto/Motorbike : Voiture/Car
-#Sports et loisirs/Sports and hobbies
-Football/Football : Rugby/Rugby
-Tennis/Tennis : Badminton/Badminton
-Ski/Skiing : Patinage/Ice skating
-Boxe/Boxing : Judo/Judo
-Guitare/Guitar : Violon/Violin
-Échecs/Chess : Dames/Checkers
-Natation/Swimming : Surf/Surfing
-Danse/Dancing : Yoga/Yoga
-Puzzle/Jigsaw puzzle : Mots croisés/Crossword
-#Métiers/Jobs
-Médecin/Doctor : Infirmier/Nurse
-Professeur/Teacher : Entraîneur/Coach
-Policier/Police officer : Pompier/Firefighter
-Boulanger/Baker : Cuisinier/Cook
-Acteur/Actor : Chanteur/Singer
-Avocat/Lawyer : Juge/Judge
-Pilote/Pilot : Astronaute/Astronaut
-Coiffeur/Hairdresser : Barbier/Barber
-#Personnages/Characters
-Vampire/Vampire : Zombie/Zombie
-Pirate/Pirate : Cow-boy/Cowboy
-Roi/King : Président/President
-Batman/Batman : Spider-Man/Spider-Man
-Sorcière/Witch : Fée/Fairy
-Cendrillon/Cinderella : Blanche-Neige/Snow White
-Sherlock Holmes/Sherlock Holmes : James Bond/James Bond
-Père Noël/Santa Claus : Lutin/Elf
-Ninja/Ninja : Samouraï/Samurai
-#Nature et météo/Nature and weather
-Soleil/Sun : Lune/Moon
-Pluie/Rain : Neige/Snow
-Volcan/Volcano : Tremblement de terre/Earthquake
-Rivière/River : Lac/Lake
-Orage/Thunderstorm : Tornade/Tornado
-Rose/Rose : Tulipe/Tulip
-Forêt/Forest : Jungle/Jungle
-Arc-en-ciel/Rainbow : Feu d'artifice/Fireworks
-#Vie quotidienne/Everyday life
-Mariage/Wedding : Anniversaire/Birthday
-Douche/Shower : Bain/Bath
-Sieste/Nap : Grasse matinée/Lie-in
-Réveil/Alarm clock : Minuteur/Timer
-Télévision/Television : Ordinateur/Computer
-E-mail/Email : Lettre/Letter
-Selfie/Selfie : Portrait/Portrait
-Vacances/Holiday : Week-end/Weekend
-Dentiste/Dentist : Opticien/Optician
-#Vêtements/Clothes
-Écharpe/Scarf : Cravate/Tie
-Chaussettes/Socks : Gants/Gloves
-Jupe/Skirt : Robe/Dress
-Casquette/Cap : Bonnet/Beanie
-Baskets/Trainers : Sandales/Sandals
-Pyjama/Pyjamas : Peignoir/Bathrobe
-Lunettes de soleil/Sunglasses : Masque de ski/Ski goggles
+#Nourriture/Food/الطعام
+Pizza/Pizza/بيتزا : Quiche/Quiche/فطيرة مالحة
+Crêpe/Crepe/كريب : Gaufre/Waffle/وافل
+Fromage/Cheese/جبن : Beurre/Butter/زبدة
+Chocolat/Chocolate/شوكولاتة : Caramel/Caramel/كراميل
+Couscous/Couscous/كسكس : Riz/Rice/أرز
+Hamburger/Burger/همبرغر : Kebab/Kebab/كباب
+Miel/Honey/عسل : Confiture/Jam/مربى
+Glace/Ice cream/مثلجات : Yaourt/Yogurt/زبادي
+Croissant/Croissant/كرواسون : Brioche/Brioche/بريوش
+Soupe/Soup/حساء : Purée/Mashed potatoes/بطاطس مهروسة
+#Boissons et fruits/Drinks and fruit/المشروبات والفواكه
+Café/Coffee/قهوة : Thé/Tea/شاي
+Limonade/Lemonade/عصير الليمون : Jus d'orange/Orange juice/عصير البرتقال
+Fraise/Strawberry/فراولة : Framboise/Raspberry/توت
+Citron/Lemon/ليمون : Pamplemousse/Grapefruit/ليمون هندي
+Pastèque/Watermelon/بطيخ أحمر : Melon/Melon/شمام
+Pomme/Apple/تفاح : Poire/Pear/إجاص
+Banane/Banana/موز : Mangue/Mango/مانجو
+#Animaux/Animals/الحيوانات
+Chien/Dog/كلب : Loup/Wolf/ذئب
+Lion/Lion/أسد : Tigre/Tiger/نمر
+Abeille/Bee/نحلة : Guêpe/Wasp/دبور
+Dauphin/Dolphin/دلفين : Requin/Shark/قرش
+Grenouille/Frog/ضفدع : Lézard/Lizard/سحلية
+Cheval/Horse/حصان : Âne/Donkey/حمار
+Papillon/Butterfly/فراشة : Libellule/Dragonfly/يعسوب
+Hibou/Owl/بومة : Aigle/Eagle/نسر
+Pingouin/Penguin/بطريق : Phoque/Seal/فقمة
+Lapin/Rabbit/أرنب : Hamster/Hamster/هامستر
+#Lieux/Places/الأماكن
+Plage/Beach/شاطئ : Piscine/Swimming pool/مسبح
+Cinéma/Cinema/سينما : Théâtre/Theatre/مسرح
+Hôpital/Hospital/مستشفى : Pharmacie/Pharmacy/صيدلية
+Bibliothèque/Library/مكتبة عامة : Librairie/Bookshop/متجر كتب
+Montagne/Mountain/جبل : Colline/Hill/تل
+Hôtel/Hotel/فندق : Camping/Campsite/مخيم
+Zoo/Zoo/حديقة حيوانات : Cirque/Circus/سيرك
+École/School/مدرسة : Université/University/جامعة
+Gare/Train station/محطة قطار : Aéroport/Airport/مطار
+Désert/Desert/صحراء : Île/Island/جزيرة
+#Objets/Objects/الأشياء
+Stylo/Pen/قلم حبر : Crayon/Pencil/قلم رصاص
+Montre/Watch/ساعة يد : Bracelet/Bracelet/سوار
+Parapluie/Umbrella/مظلة : Imperméable/Raincoat/معطف مطر
+Canapé/Sofa/أريكة : Lit/Bed/سرير
+Miroir/Mirror/مرآة : Fenêtre/Window/نافذة
+Bougie/Candle/شمعة : Lampe/Lamp/مصباح
+Valise/Suitcase/حقيبة سفر : Sac à dos/Backpack/حقيبة ظهر
+Clé/Key/مفتاح : Cadenas/Padlock/قفل
+Fourchette/Fork/شوكة : Cuillère/Spoon/ملعقة
+Oreiller/Pillow/وسادة : Couverture/Blanket/بطانية
+#Transport/Transport/وسائل النقل
+Vélo/Bicycle/دراجة هوائية : Trottinette/Scooter/سكوتر
+Métro/Subway/مترو : Tramway/Tram/ترام
+Avion/Airplane/طائرة : Hélicoptère/Helicopter/مروحية
+Bateau/Boat/سفينة : Sous-marin/Submarine/غواصة
+Taxi/Taxi/سيارة أجرة : Bus/Bus/حافلة
+Fusée/Rocket/صاروخ : Satellite/Satellite/قمر صناعي
+Moto/Motorbike/دراجة نارية : Voiture/Car/سيارة
+#Sports et loisirs/Sports and hobbies/الرياضة والهوايات
+Football/Football/كرة القدم : Rugby/Rugby/رغبي
+Tennis/Tennis/كرة المضرب : Badminton/Badminton/كرة الريشة
+Ski/Skiing/تزلج على الثلج : Patinage/Ice skating/تزلج على الجليد
+Boxe/Boxing/ملاكمة : Judo/Judo/جودو
+Guitare/Guitar/غيتار : Violon/Violin/كمان
+Échecs/Chess/شطرنج : Dames/Checkers/داما
+Natation/Swimming/سباحة : Surf/Surfing/ركوب الأمواج
+Danse/Dancing/رقص : Yoga/Yoga/يوغا
+Puzzle/Jigsaw puzzle/أحجية الصور : Mots croisés/Crossword/كلمات متقاطعة
+#Métiers/Jobs/المهن
+Médecin/Doctor/طبيب : Infirmier/Nurse/ممرض
+Professeur/Teacher/أستاذ : Entraîneur/Coach/مدرب
+Policier/Police officer/شرطي : Pompier/Firefighter/إطفائي
+Boulanger/Baker/خباز : Cuisinier/Cook/طباخ
+Acteur/Actor/ممثل : Chanteur/Singer/مغن
+Avocat/Lawyer/محام : Juge/Judge/قاض
+Pilote/Pilot/طيار : Astronaute/Astronaut/رائد فضاء
+Coiffeur/Hairdresser/مصفف شعر : Barbier/Barber/حلاق
+#Personnages/Characters/الشخصيات
+Vampire/Vampire/مصاص دماء : Zombie/Zombie/زومبي
+Pirate/Pirate/قرصان : Cow-boy/Cowboy/راعي بقر
+Roi/King/ملك : Président/President/رئيس
+Batman/Batman/باتمان : Spider-Man/Spider-Man/سبايدرمان
+Sorcière/Witch/ساحرة : Fée/Fairy/جنية
+Cendrillon/Cinderella/سندريلا : Blanche-Neige/Snow White/بياض الثلج
+Sherlock Holmes/Sherlock Holmes/شارلوك هولمز : James Bond/James Bond/جيمس بوند
+Père Noël/Santa Claus/بابا نويل : Lutin/Elf/قزم
+Ninja/Ninja/نينجا : Samouraï/Samurai/ساموراي
+#Nature et météo/Nature and weather/الطبيعة والطقس
+Soleil/Sun/شمس : Lune/Moon/قمر
+Pluie/Rain/مطر : Neige/Snow/ثلج
+Volcan/Volcano/بركان : Tremblement de terre/Earthquake/زلزال
+Rivière/River/نهر : Lac/Lake/بحيرة
+Orage/Thunderstorm/عاصفة رعدية : Tornade/Tornado/إعصار
+Rose/Rose/وردة : Tulipe/Tulip/توليب
+Forêt/Forest/غابة : Jungle/Jungle/أدغال
+Arc-en-ciel/Rainbow/قوس قزح : Feu d'artifice/Fireworks/ألعاب نارية
+#Vie quotidienne/Everyday life/الحياة اليومية
+Mariage/Wedding/عرس : Anniversaire/Birthday/عيد ميلاد
+Douche/Shower/دش : Bain/Bath/حوض استحمام
+Sieste/Nap/قيلولة : Grasse matinée/Lie-in/نوم متأخر
+Réveil/Alarm clock/منبه : Minuteur/Timer/مؤقت
+Télévision/Television/تلفاز : Ordinateur/Computer/حاسوب
+E-mail/Email/بريد إلكتروني : Lettre/Letter/رسالة ورقية
+Selfie/Selfie/سيلفي : Portrait/Portrait/لوحة شخصية
+Vacances/Holiday/إجازة : Week-end/Weekend/عطلة نهاية الأسبوع
+Dentiste/Dentist/طبيب أسنان : Opticien/Optician/طبيب عيون
+#Vêtements/Clothes/الملابس
+Écharpe/Scarf/وشاح : Cravate/Tie/ربطة عنق
+Chaussettes/Socks/جوارب : Gants/Gloves/قفازات
+Jupe/Skirt/تنورة : Robe/Dress/فستان
+Casquette/Cap/قبعة رياضية : Bonnet/Beanie/قبعة صوف
+Baskets/Trainers/حذاء رياضي : Sandales/Sandals/صندل
+Pyjama/Pyjamas/بيجاما : Peignoir/Bathrobe/رداء حمام
+Lunettes de soleil/Sunglasses/نظارة شمسية : Masque de ski/Ski goggles/نظارة تزلج
 `;
 
 type Category = { name: string[]; pairs: string[][] };
@@ -136,7 +138,7 @@ export const PAIRS = CATEGORIES.flatMap((c, i) => c.pairs.map((_, j) => `${i}.${
 
 export function word(ref: WordRef, lang: Lang) {
   const [c, p, side] = ref.split(".").map(Number);
-  return CATEGORIES[c].pairs[p][side * 2 + lang];
+  return CATEGORIES[c].pairs[p][side * LANGS.length + lang];
 }
 
 export const theme = (ref: WordRef, lang: Lang) => CATEGORIES[Number(ref.split(".")[0])].name[lang];

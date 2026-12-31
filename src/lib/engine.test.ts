@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as E from "./engine.ts";
-import { PAIRS, word } from "./words.ts";
+import { LANGS, PAIRS, word } from "./words.ts";
 
 const any = <X>(list: X[]) => list[Math.floor(Math.random() * list.length)];
 
@@ -34,12 +34,12 @@ function playOut(s: E.State) {
   return g;
 }
 
-test("every word is complete in both languages", () => {
-  for (const p of PAIRS) for (const side of [0, 1]) for (const lang of [0, 1] as const) assert.ok(word(`${p}.${side}`, lang), p);
+test("every word is complete in every language", () => {
+  for (const p of PAIRS) for (const side of [0, 1]) for (const lang of LANGS) assert.ok(word(`${p}.${side}`, lang), p);
 });
 
 test("no pair could accept its own decoy as a right guess", () => {
-  for (const p of PAIRS) for (const lang of [0, 1] as const) assert.ok(!E.isRight(word(`${p}.1`, lang), `${p}.0`), word(`${p}.0`, 1));
+  for (const p of PAIRS) for (const lang of LANGS) assert.ok(!E.isRight(word(`${p}.1`, lang), `${p}.0`), word(`${p}.0`, 1));
 });
 
 test("recommended settings deal a legal, playable game at every size", () => {
@@ -127,8 +127,8 @@ test("Mr White, or a wolf in the mix, wins by guessing the word", () => {
 
 test("guesses forgive accents, articles, plurals and one typo", () => {
   const ref = PAIRS.map((p) => `${p}.0`).find((r) => word(r, 0) === "Médecin")!;
-  for (const ok of ["medecin", "le Médecin", "medecins", "medcin", "the doctor"]) assert.ok(E.isRight(ok, ref), ok);
-  for (const no of ["", "infirmier", "nurse"]) assert.ok(!E.isRight(no, ref), no);
+  for (const ok of ["medecin", "le Médecin", "medecins", "medcin", "the doctor", "طبيب", "الطَّبيب"]) assert.ok(E.isRight(ok, ref), ok);
+  for (const no of ["", "infirmier", "nurse", "ممرض"]) assert.ok(!E.isRight(no, ref), no);
 });
 
 test("word guess scores every word exactly once per round", () => {

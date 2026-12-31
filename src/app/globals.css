@@ -13,6 +13,7 @@ svg{display:block}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #a92a1b}
 .go:disabled{background:var(--lift);color:var(--soft);box-shadow:none;cursor:default}
 .alt{background:var(--lift);font-weight:700;border-radius:14px;padding:12px 18px;width:100%}
+.alt:disabled{opacity:.4;cursor:default}
 .txt{text-decoration:underline;text-underline-offset:3px;color:var(--soft);padding:0 6px}
 /* home */
 .hero{position:relative;background:#5a0d29;padding-bottom:18px;display:flex;flex-direction:column}
@@ -69,6 +70,23 @@ form button{background:var(--bone);color:var(--ink);border-radius:12px;padding:0
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note{color:var(--soft)}
 .veil{position:fixed;inset:0;background:var(--deep);overflow:auto;z-index:5;display:flex}
+/* blind test */
+.board{width:100%;border-collapse:collapse;font-weight:700}
+.board th{font-size:15px;color:var(--soft);padding:0 4px 6px;font-weight:700}.board th:first-child,.grid th:first-child{text-align:start}
+.board td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}
+.board td:first-child{text-align:start;overflow-wrap:anywhere;padding-inline-start:0}
+.board small{display:block;color:var(--soft);font-size:14px;font-weight:500;line-height:1.25}
+.board .sum{font-size:24px;font-weight:800;width:52px}
+.tick{width:58px;height:48px;border-radius:12px;background:var(--lift);border:2px solid var(--line);display:inline-grid;place-items:center}
+.tick svg{width:24px;height:24px;visibility:hidden}
+.tick[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--ink)}.tick[aria-pressed=true] svg{visibility:visible}
+.scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.grid{border-collapse:separate;border-spacing:0;font-weight:700;white-space:nowrap}
+.grid th,.grid td{border-top:1px solid var(--line);padding:4px;min-width:40px;text-align:center}
+.grid th:first-child{position:sticky;left:0;background:var(--bg);padding-inline:0 12px;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+.grid thead button{width:40px;color:var(--soft);font-weight:700}.grid thead [aria-current=true]{background:var(--bone);color:var(--ink);border-radius:10px}
+.grid .zero{color:var(--soft);opacity:.6}
+.rank{font:800 30px/1 var(--display),serif;width:34px;flex:none}.rows .first{color:var(--hot)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 details ol{margin:0;padding-inline-start:22px;display:grid;gap:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

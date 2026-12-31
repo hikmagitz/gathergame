@@ -5,7 +5,7 @@ import { PAIRS, word, type Lang, type WordRef } from "./words.ts";
  * it is given: the UI hands over a copy (see components/store.tsx).
  */
 
-export type GameId = "uc" | "ww" | "mix" | "wg";
+export type GameId = "uc" | "ww" | "mix" | "wg" | "bt";
 /** c civilian, u undercover, w Mr White, v villager, g werewolf, s seer, x witch, h hunter, p guard */
 export type Role = "c" | "u" | "w" | "v" | "g" | "s" | "x" | "h" | "p";
 export type Special = "s" | "x" | "h" | "p";
@@ -15,6 +15,7 @@ export type Config = {
   u: number; w: number;
   wolves: number; s: boolean; x: boolean; h: boolean; p: boolean; stray: boolean; mins: number;
   teams: number; secs: number; words: number; three: boolean;
+  byTeam: boolean; songs: number;
 };
 
 export type Player = { name: string; role: Role; alive: boolean };
@@ -78,6 +79,19 @@ export type WordGame = {
   paused: number | null;
 };
 
+/** Points one side scored on one song. */
+export type Found = { title: boolean; artist: boolean };
+export type BlindTest = {
+  id: "bt";
+  cfg: Config;
+  step: "teams" | "song" | "end";
+  /** Playing solo is simply teams of one. */
+  teams: Team[];
+  /** songs[song][team] */
+  songs: Found[][];
+  song: number;
+};
+
 export type State = {
   lang: Lang;
   players: string[];
@@ -86,14 +100,14 @@ export type State = {
   points: Record<string, number>;
   view: "home" | "setup" | "play";
   setup: GameId;
-  game: RoleGame | WordGame | null;
+  game: RoleGame | WordGame | BlindTest | null;
 };
 
 export const newState = (): State => ({
-  lang: 1, players: [], cfg: { uc: {}, ww: {}, mix: {}, wg: {} }, used: [], points: {}, view: "home", setup: "uc", game: null,
+  lang: 1, players: [], cfg: { uc: {}, ww: {}, mix: {}, wg: {}, bt: {} }, used: [], points: {}, view: "home", setup: "uc", game: null,
 });
 
-export const MIN_PLAYERS: Record<GameId, number> = { uc: 3, ww: 5, mix: 4, wg: 4 };
+export const MIN_PLAYERS: Record<GameId, number> = { uc: 3, ww: 5, mix: 4, wg: 4, bt: 2 };
 
 /* ---------- helpers ---------- */
 
@@ -143,6 +157,7 @@ export function config(s: State, id: GameId): Config {
     s: ww || n >= 6, x: ww && n >= 6, h: ww && n >= 7, p: ww && n >= 9,
     stray: n >= 5, mins: 3,
     teams: 2, secs: 60, words: 30, three: true,
+    byTeam: false, songs: 20,
     ...s.cfg[id],
   };
 }
@@ -151,6 +166,7 @@ function resetCounts(s: State) {
   s.cfg.uc = {};
   for (const id of ["ww", "mix"] as const) s.cfg[id] = s.cfg[id].mins ? { mins: s.cfg[id].mins } : {};
   delete s.cfg.wg.teams;
+  s.cfg.bt = s.cfg.bt.songs ? { songs: s.cfg.bt.songs } : {};
 }
 
 export function addPlayer(s: State, name: string) {
@@ -178,6 +194,13 @@ export function startGame(s: State, id: GameId) {
       deck: draw(s, cfg.words).map((p) => `${p}.${coin()}`),
     };
     splitTeams(s, s.game);
+    return;
+  }
+  if (id === "bt") {
+    const g: BlindTest = { id, cfg, step: "teams", teams: [], songs: [], song: 0 };
+    s.game = g;
+    if (cfg.byTeam) splitTeams(s, g);
+    else { g.teams = s.players.map((name) => ({ members: [name], score: 0, next: 0 })); startBlindTest(g); }
     return;
   }
   const n = s.players.length;
@@ -364,7 +387,7 @@ export const isRight = (text: string, ref: WordRef) =>
 
 /* ---------- word guess ---------- */
 
-export function splitTeams(s: State, g: WordGame) {
+export function splitTeams(s: State, g: WordGame | BlindTest) {
   g.teams = Array.from({ length: g.cfg.teams }, () => ({ members: [], score: 0, next: 0 }));
   shuffle(s.players).forEach((name, i) => g.teams[i % g.teams.length].members.push(name));
 }
@@ -421,8 +444,54 @@ export function scoreTurn(s: State, g: WordGame) {
   for (const t of g.teams) if (t.score === best) for (const m of t.members) s.points[m] = (s.points[m] ?? 0) + 3;
 }
 
+/* ---------- blind test ---------- */
+
+export function startBlindTest(g: BlindTest) {
+  g.songs = Array.from({ length: g.cfg.songs }, () => blankSong(g));
+  g.song = 0;
+  g.step = "song";
+}
+
+const blankSong = (g: BlindTest): Found[] => g.teams.map(() => ({ title: false, artist: false }));
+
+export const pointsOn = (g: BlindTest, song: number, team: number) => {
+  const f = g.songs[song][team];
+  return Number(f.title) + Number(f.artist);
+};
+
+export const total = (g: BlindTest, team: number) => g.songs.reduce((sum, _, i) => sum + pointsOn(g, i, team), 0);
+
+/** Best first. Equal totals share a rank: 1, 1, 3. */
+export function ranking(g: BlindTest) {
+  const totals = g.teams.map((_, team) => ({ team, points: total(g, team) }));
+  return totals
+    .map((x) => ({ ...x, rank: 1 + totals.filter((y) => y.points > x.points).length }))
+    .sort((a, b) => a.rank - b.rank || a.team - b.team);
+}
+
+export function finishBlindTest(s: State, g: BlindTest) {
+  g.step = "end";
+  for (const m of winners(g)) s.points[m] = (s.points[m] ?? 0) + 3;
+}
+
+const winners = (g: BlindTest) =>
+  ranking(g).filter((x) => x.rank === 1 && x.points > 0).flatMap((x) => g.teams[x.team].members);
+
+/** Back to the table from the results, to fix a score or, with `extra`, to play one more song. */
+export function reopenBlindTest(s: State, g: BlindTest, extra: boolean) {
+  for (const m of winners(g)) {
+    s.points[m] = (s.points[m] ?? 0) - 3;
+    if (s.points[m] <= 0) delete s.points[m];
+  }
+  if (extra) {
+    if (g.song === g.songs.length - 1) g.songs.push(blankSong(g));
+    g.song++;
+  }
+  g.step = "song";
+}
+
 /** Reloading, or coming back later, never shows a card that was open and never burns the clock. */
 export function cover(s: State, now: number) {
   if (s.game?.id === "wg") pause(s.game, now);
-  else if (s.game) s.game.open = false;
+  else if (s.game && s.game.id !== "bt") s.game.open = false;
 }

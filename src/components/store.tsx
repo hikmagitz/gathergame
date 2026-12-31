@@ -25,7 +25,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const saved = newState();
     saved.lang = /^fr/i.test(navigator.language) ? 0 : 1;
     try {
-      Object.assign(saved, JSON.parse(localStorage.getItem(KEY) ?? "{}"));
+      const { cfg, ...rest } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+      Object.assign(saved, rest);
+      Object.assign(saved.cfg, cfg); // a phone that saved before a game was added has no settings for it
     } catch {} // storage can be blocked: the game then lasts as long as the page
     cover(saved, Date.now());
     setState(saved);

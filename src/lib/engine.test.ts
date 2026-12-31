@@ -147,3 +147,36 @@ test("word guess scores every word exactly once per round", () => {
     assert.equal(g.teams.reduce((sum, t) => sum + t.score, 0), g.deck.length * 3);
   }
 });
+
+test("blind test adds up points, shares ranks, and re-opening takes the prize back", () => {
+  const s = table(3);
+  s.cfg.bt = { songs: 5 };
+  E.startGame(s, "bt");
+  const g = s.game as E.BlindTest;
+  assert.equal(g.step, "song");
+  g.songs[0][0] = { title: true, artist: true };
+  g.songs[1][2].title = g.songs[4][2].artist = true;
+  g.songs[2][1].title = true;
+  assert.deepEqual(E.ranking(g).map((x) => [x.team, x.points, x.rank]), [[0, 2, 1], [2, 2, 1], [1, 1, 3]]);
+  g.song = 4;
+  E.finishBlindTest(s, g);
+  assert.deepEqual(s.points, { P0: 3, P2: 3 });
+  E.reopenBlindTest(s, g, true);
+  assert.deepEqual(s.points, {});
+  assert.equal(g.song, 5);
+  g.songs[5][2].title = true;
+  E.finishBlindTest(s, g);
+  assert.deepEqual(s.points, { P2: 3 });
+});
+
+test("a blind test nobody scored in has no winner, and teams hold everyone once", () => {
+  const s = table(7);
+  s.cfg.bt = { byTeam: true, teams: 3 };
+  E.startGame(s, "bt");
+  const g = s.game as E.BlindTest;
+  assert.equal(g.step, "teams");
+  assert.deepEqual(g.teams.flatMap((x) => x.members).sort(), s.players);
+  E.startBlindTest(g);
+  E.finishBlindTest(s, g);
+  assert.deepEqual(s.points, {});
+});

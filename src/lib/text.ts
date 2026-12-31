@@ -8,6 +8,7 @@ export const GAMES: Record<GameId, { art: string; color: string; name: T; pitch:
   ww: { art: "g", color: "#ffe6d2", name: ["Loup-Garou", "Loup-Garou"], pitch: ["Le téléphone mène la nuit : tout le monde joue.", "Werewolf, with the phone running the night so everybody plays."] },
   mix: { art: "m", color: "#ffb59f", name: ["Loup sous couverture", "Wolf Undercover"], pitch: ["Le mélange : les loups ignorent le mot du village.", "The mix: wolves don't know the village's word."] },
   wg: { art: "q", color: "#f0705c", name: ["Devine le mot", "Word Guess"], pitch: ["En équipes : décrire, un seul mot, puis mimer.", "In teams: describe, one word only, then mime."] },
+  bt: { art: "b", color: "#ffd0c0", name: ["Blind test", "Blind Test"], pitch: ["Le tableau des scores, pendant que vous lancez la musique.", "The score table, while you play the music."] },
 };
 
 export const ROLES: Record<Role, T> = {
@@ -49,6 +50,12 @@ export const RULES: Record<GameId, T[]> = {
     ["Une personne fait deviner un maximum de mots à son équipe avant la fin du temps.", "One person gets their team to guess as many words as they can before time runs out."],
     ["Manche 1 : décrivez librement, sans dire le mot. Manche 2 : un seul mot. Manche 3 : mimez.", "Round 1: describe freely without saying the word. Round 2: one word only. Round 3: mime."],
     ["Les mêmes mots reviennent à chaque manche, alors retenez-les.", "The same words return each round, so remember them."],
+  ],
+  bt: [
+    ["Lancez vos chansons sur une autre appli ou une enceinte. Ici, on compte les points.", "Play your songs from another app or a speaker. This keeps the score."],
+    ["Pour chaque chanson, touchez Titre ou Artiste à côté de qui a trouvé. Chacun vaut 1 point.", "For each song, tap Title or Artist next to whoever got it. Each is worth 1 point."],
+    ["Une erreur ? Revenez à n'importe quelle chanson pour la corriger.", "Made a mistake? Go back to any song and fix it."],
+    ["À la fin, une chanson de plus peut départager les ex æquo.", "At the end, one more song can break a tie."],
   ],
 };
 

@@ -6,6 +6,7 @@ Party games for friends in the same room, on one phone that gets passed around. 
 - **Loup-Garou**: 5 or more, with Seer, Witch, Hunter and Guard. The phone replaces the narrator.
 - **Wolf Undercover**: 4 or more, a mix of the two. The wolves do not know the village's secret word.
 - **Word Guess**: 4 or more, in teams, over three rounds: describe, one word, mime.
+- **Blind Test**: 2 or more, solo or in teams. A score table for music you play from another app.
 
 ## Run it
 

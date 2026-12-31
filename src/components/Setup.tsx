@@ -6,8 +6,8 @@ import { GAMES, POWERS, ROLES, RULES } from "@/lib/text";
 import { useStore } from "./store";
 import { Btn, Row, Switch, Title } from "./ui";
 
-type NumberKey = "u" | "w" | "wolves" | "mins" | "teams" | "secs" | "words";
-type FlagKey = "s" | "x" | "h" | "p" | "stray" | "three";
+type NumberKey = "u" | "w" | "wolves" | "mins" | "teams" | "secs" | "words" | "songs";
+type FlagKey = "s" | "x" | "h" | "p" | "stray" | "three" | "byTeam";
 
 export function Setup() {
   const { s, act, t } = useStore();
@@ -83,6 +83,11 @@ export function Setup() {
           <Row title={t("Temps par tour", "Time per turn")}>{count("secs", 30, 90, 15, " s")}</Row>
           <Row title={t("Mots", "Words")}>{count("words", 10, 60, 10)}</Row>
           <Row title={t("Trois manches", "Three rounds")} note={t("Décrire, un mot, mimer", "Describe, one word, mime")}>{flag("three", t("Trois manches", "Three rounds"))}</Row>
+        </>}
+        {id === "bt" && <>
+          <Row title={t("Chansons", "Songs")}>{count("songs", 5, 50, 5)}</Row>
+          {n >= 4 && <Row title={t("En équipes", "In teams")} note={t("Sinon, chacun joue pour soi", "Otherwise everyone plays solo")}>{flag("byTeam", t("En équipes", "In teams"))}</Row>}
+          {n >= 4 && cfg.byTeam && <Row title={t("Équipes", "Teams")}>{count("teams", 2, Math.min(6, Math.floor(n / 2)))}</Row>}
         </>}
         {(id === "ww" || id === "mix") && <>
           <Row title={t("Loups-garous", "Werewolves")}>{count("wolves", 1, Math.min(maxWolves(n), n - specials))}</Row>
